@@ -1,30 +1,52 @@
-name: Build Fabric Freecam
+
+name: Build mcobs Freecam
 
 on:
   workflow_dispatch:
   push:
-    branches: [main, master]
+    branches:
+      - main
+      - master
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
 
-      - uses: gradle/actions/setup-gradle@v4
+      - name: Extract mod source
+        run: |
+          if [ ! -f mcobs-freecam-github-project.zip ]; then
+            echo "Source ZIP not found!"
+            exit 1
+          fi
+          unzip -o -q mcobs-freecam-github-project.zip 'freecam-mod/*' -d .
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.2.1'
 
-      - name: Build mod
+      - name: Build Fabric mod
         working-directory: freecam-mod
         run: gradle build --no-daemon
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload compiled JAR
+        uses: actions/upload-artifact@v4
         with:
-          name: mcobs-freecam
+          name: mcobs-freecam-fabric-1.21.11
           path: freecam-mod/build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 30
+          
