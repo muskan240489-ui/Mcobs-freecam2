@@ -4,9 +4,7 @@ name: Build mcobs Freecam
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
-      - master
+    branches: [main, master]
 
 permissions:
   contents: read
@@ -19,30 +17,40 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Java 21
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
 
-      - name: Extract mod source
+      - name: Extract source ZIP
         run: |
-          unzip -o -q mcobs-freecam-source.zip -d .
-          test -d freecam-mod
+          echo "Checking ZIP..."
+          ls -la
+          unzip -o -q mcobs-freecam-github-project.zip -d extracted
+          echo "Searching for Gradle project..."
+          find extracted -name build.gradle -print
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.14.3'
 
-      - name: Build Fabric mod
-        working-directory: freecam-mod
-        run: gradle build --no-daemon
+      - name: Build mod
+        run: |
+          PROJECT=$(dirname "$(find extracted -name build.gradle -print -quit)")
+          if [ -z "$PROJECT" ]; then
+            echo "ERROR: Gradle project not found!"
+            exit 1
+          fi
+          echo "Building from: $PROJECT"
+          cd "$PROJECT"
+          gradle build --no-daemon
 
-      - name: Upload compiled JAR
+      - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: mcobs-freecam-fabric-1.21.11
-          path: freecam-mod/build/libs/*.jar
+          name: mcobs-freecam
+          path: extracted/**/build/libs/*.jar
           if-no-files-found: error
           
