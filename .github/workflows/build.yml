@@ -25,13 +25,10 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Extract mod source
+            - name: Extract mod source
         run: |
-          if [ ! -f mcobs-freecam-github-project.zip ]; then
-            echo "Source ZIP not found!"
-            exit 1
-          fi
-          unzip -o -q mcobs-freecam-github-project.zip 'freecam-mod/*' -d .
+          unzip -o -q mcobs-freecam-github-project.zip -d .
+          find . -name build.gradle -print
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
