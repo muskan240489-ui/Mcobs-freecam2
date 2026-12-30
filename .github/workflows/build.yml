@@ -25,7 +25,7 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-            - name: Extract mod source
+      - name: Extract mod source
         run: |
           unzip -o -q mcobs-freecam-github-project.zip -d .
           find . -name build.gradle -print
@@ -33,7 +33,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.2.1'
+          gradle-version: '8.14.3'
 
       - name: Build Fabric mod
         working-directory: freecam-mod
